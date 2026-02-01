@@ -28,7 +28,13 @@ bird whoami
 bird check
 bird read <tweet-url-or-id>
 bird thread <tweet-url-or-id>
+bird replies <tweet-url-or-id>
 bird search "query" -n 10
+bird user-tweets @username -n 20
+bird mentions --user @username -n 10
+bird bookmarks -n 20
+bird news --ai-only -n 10
+bird trending -n 10
 ```
 
 ## Authentication
@@ -39,7 +45,9 @@ Use `--auth-token` / `--ct0` to pass cookies directly, or `--cookie-source` for 
 Browser cookie sources:
 - Safari, Chrome, or Firefox (macOS)
 - Chromium variants (Arc/Brave/etc): use `--chrome-profile-dir`
+- Choose cookie order with `--cookie-source`
 - `--cookie-source` is repeatable: `safari|chrome|firefox|all|none`
+- Select a Firefox profile with `--firefox-profile`
 
 ## Configuration
 
@@ -85,4 +93,5 @@ Cookie extraction fails:
 
 - Uses undocumented X/Twitter GraphQL API and may break without notice.
 - Use for reading only; tweeting can trigger blocks.
-
+- Rate limits apply; use `--delay <ms>` to add delays between requests.
+- Pagination (when supported): use `--all` or `--cursor` with `--max-pages`.

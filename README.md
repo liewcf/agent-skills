@@ -17,14 +17,35 @@ This repository contains **skills** — modular extensions that provide speciali
 |-------|-------------|------|
 | `bird` | X/Twitter CLI tool for reading tweets, threads, replies, searching, managing bookmarks, and fetching news/trending topics. Supports cookie-based authentication from Safari or Chrome. | [bird/](bird/) |
 
+## Getting Started (Quick)
+
+```bash
+# Clone the repo
+git clone https://github.com/liewcf/agent-skills.git
+
+# Install the bird skill (example)
+cp -r agent-skills/bird ~/.config/agents/skills/
+```
+
+Then load or run the `bird` skill in your agent.
+
 ## Installation
+
+## Universal Install (Recommended)
+
+**Fastest option:**
+```bash
+npx skills add https://github.com/liewcf/agent-skills.git
+```
+
+Use this if your agent supports the `skills` CLI.
 
 ### Install from this repository
 
 **Install the entire repo (all skills):**
 ```bash
 # Clone the repository
-git clone https://github.com/username/agent-skills.git
+git clone https://github.com/liewcf/agent-skills.git
 
 # Install skills to your agent's skill directory
 cp -r agent-skills/* ~/.config/agents/skills/
@@ -33,7 +54,7 @@ cp -r agent-skills/* ~/.config/agents/skills/
 **Install a specific skill:**
 ```bash
 # Clone the repository
-git clone https://github.com/username/agent-skills.git
+git clone https://github.com/liewcf/agent-skills.git
 
 # Install only the specific skill you need
 cp -r agent-skills/bird ~/.config/agents/skills/
@@ -51,6 +72,19 @@ ln -s /path/to/agent-skills/bird ~/.config/agents/skills/bird
 # Option 3: Copy entire repo
 cp -r /path/to/agent-skills/* ~/.config/agents/skills/
 ```
+
+**Install path note:** If your agent uses a different skills directory, replace `~/.config/agents/skills/` with your configured path.
+
+## Agent-Specific Skill Paths (Examples)
+
+These tools use different default skill folders. Use the one that matches your agent:
+
+| Agent / Tool | Example Skill Location |
+|-------------|------------------------|
+| Codex | Check OpenAI Codex docs for the skills path |
+| VS Code (Copilot) | `.github/skills/` (recommended) or `.claude/skills/` (legacy) in your repo |
+| Claude Code | `.claude/skills/` in your repo (Copilot can reuse it) |
+| Google Antigravity | Check Antigravity docs for skill locations |
 
 ## Creating a New Skill
 
