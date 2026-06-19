@@ -1,118 +1,59 @@
 # Agent Skills
 
-A collection of reusable, composable skills for extending agent capabilities. Each skill is a self-contained directory with documentation, examples, and reference material.
+This is a starter repository for reusable agent skills.
 
-## What is this repo?
+The repo is empty right now. Add skills here as small, self-contained folders when they are ready to share or install.
 
-This repository contains **skills** — modular extensions that provide specialized knowledge, workflow patterns, tool integrations, and reference material for AI agents. Each skill is designed to be:
+## Current status
 
-- **Self-contained**: All files for a skill live in its own directory
-- **Documented**: Each skill has a `SKILL.md` with instructions and examples
-- **Reusable**: Skills can be installed and used across different projects
-- **Composable**: Multiple skills can be combined to solve complex tasks
+No skills are available yet.
 
-## Available Skills
+## Skill layout
 
-| Skill | Description | Link |
-|-------|-------------|------|
-| `bird` | X/Twitter CLI tool for reading tweets, threads, replies, searching, managing bookmarks, and fetching news/trending topics. Supports cookie-based authentication from Safari or Chrome. | [bird/](bird/) |
+Use one folder per skill:
 
-## Getting Started (Quick)
-
-```bash
-# Clone the repo
-git clone https://github.com/liewcf/agent-skills.git
-
-# Install the bird skill (example)
-cp -r agent-skills/bird ~/.config/agents/skills/
+```text
+agent-skills/
+├── README.md
+└── skills/
+    └── my-skill/
+        ├── SKILL.md
+        ├── references/
+        └── scripts/
 ```
 
-Then load or run the `bird` skill in your agent.
+Only `SKILL.md` is required. Add `references/`, `scripts/`, `examples/`, or `templates/` only when the skill needs them.
 
-## Installation
+## Add a skill
 
-## Universal Install (Recommended)
+1. Create a folder under `skills/`.
+2. Add `SKILL.md`.
+3. Keep the skill focused on one job.
+4. Add only the files needed for that job.
+5. Update this README with the new skill name and a short description.
 
-**Fastest option:**
+Example `SKILL.md`:
+
+```markdown
+---
+name: my-skill
+description: Use when the agent needs to do one clear task.
+---
+
+# My Skill
+
+Instructions for the agent go here.
+```
+
+## Install
+
+After this repo has skills, install the repo with the skills CLI:
+
 ```bash
 npx skills add https://github.com/liewcf/agent-skills.git
 ```
 
-Use this if your agent supports the `skills` CLI.
-
-### Install from this repository
-
-**Install the entire repo (all skills):**
-```bash
-# Clone the repository
-git clone https://github.com/liewcf/agent-skills.git
-
-# Install skills to your agent's skill directory
-cp -r agent-skills/* ~/.config/agents/skills/
-```
-
-**Install a specific skill:**
-```bash
-# Clone the repository
-git clone https://github.com/liewcf/agent-skills.git
-
-# Install only the specific skill you need
-cp -r agent-skills/bird ~/.config/agents/skills/
-```
-
-### Install from local path (for development)
-
-```bash
-# Option 1: Copy directly from local repo
-cp -r /path/to/agent-skills/bird ~/.config/agents/skills/
-
-# Option 2: Create a symlink for development (changes reflect immediately)
-ln -s /path/to/agent-skills/bird ~/.config/agents/skills/bird
-
-# Option 3: Copy entire repo
-cp -r /path/to/agent-skills/* ~/.config/agents/skills/
-```
-
-**Install path note:** If your agent uses a different skills directory, replace `~/.config/agents/skills/` with your configured path.
-
-## Agent-Specific Skill Paths (Examples)
-
-These tools use different default skill folders. Use the one that matches your agent:
-
-| Agent / Tool | Example Skill Location |
-|-------------|------------------------|
-| Codex | Check OpenAI Codex docs for the skills path |
-| VS Code (Copilot) | `.github/skills/` (recommended) or `.claude/skills/` (legacy) in your repo |
-| Claude Code | `.claude/skills/` in your repo (Copilot can reuse it) |
-| Google Antigravity | Check Antigravity docs for skill locations |
-
-## Creating a New Skill
-
-To create a new skill:
-
-1. Create a new directory: `mkdir my-skill/`
-2. Add a `SKILL.md` file with:
-   - YAML frontmatter with `name` and `description`
-   - Usage instructions
-   - Examples
-   - Reference links
-3. (Optional) Add a `references/` folder for additional documentation
-4. Update this README with your new skill
-
-See [bird/SKILL.md](bird/SKILL.md) for an example structure.
-
-## Structure
-
-```
-agent-skills/
-├── README.md           # This file
-├── bird/               # Individual skill directory
-│   ├── SKILL.md        # Main skill documentation
-│   ├── README.md       # Additional readme (optional)
-│   └── references/     # Reference materials
-│       └── commands.md
-└── ...                 # More skills
-```
+For local development, copy or link one skill folder into your agent's skill directory.
 
 ## License
 
