@@ -1,32 +1,35 @@
 # Agent Skills
 
-This is a starter repository for reusable agent skills.
+Reusable agent skills for Codex and compatible agent tools.
 
-The repo is empty right now. Add skills here as small, self-contained folders when they are ready to share or install.
+Each skill lives in its own folder with a `SKILL.md` entrypoint.
 
 ## Current status
 
-No skills are available yet.
+Available skills:
+
+| Name | Description |
+| --- | --- |
+| `codex-reset-credit` | Checks Codex reset credit status from local Codex auth and reports a safe summary. |
 
 ## Skill layout
 
-Use one folder per skill:
+Use one top-level folder per skill:
 
 ```text
 agent-skills/
 ├── README.md
-└── skills/
-    └── my-skill/
-        ├── SKILL.md
-        ├── references/
-        └── scripts/
+└── codex-reset-credit/
+    ├── README.md
+    ├── SKILL.md
+    └── scripts/
 ```
 
 Only `SKILL.md` is required. Add `references/`, `scripts/`, `examples/`, or `templates/` only when the skill needs them.
 
 ## Add a skill
 
-1. Create a folder under `skills/`.
+1. Create a top-level folder for the skill.
 2. Add `SKILL.md`.
 3. Keep the skill focused on one job.
 4. Add only the files needed for that job.
@@ -47,13 +50,39 @@ Instructions for the agent go here.
 
 ## Install
 
-After this repo has skills, install the repo with the skills CLI:
+Install this repo with the skills CLI:
 
 ```bash
 npx skills add https://github.com/liewcf/agent-skills.git
 ```
 
-For local development, copy or link one skill folder into your agent's skill directory.
+For local development, copy or link one skill folder into your agent's skill directory. For Codex, that is usually:
+
+```text
+~/.codex/skills/
+```
+
+Example:
+
+```bash
+cp -R codex-reset-credit ~/.codex/skills/
+```
+
+## Use
+
+After installing `codex-reset-credit`, ask Codex:
+
+```text
+show my Codex reset credits
+```
+
+or:
+
+```text
+check reset credit expiry
+```
+
+The skill reads local Codex auth, calls the reset credit endpoint, and reports only the safe summary. It must not print access tokens, account IDs, credit IDs, email addresses, or profile image URLs.
 
 ## License
 
