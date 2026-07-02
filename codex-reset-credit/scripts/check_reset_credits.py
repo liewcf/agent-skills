@@ -121,12 +121,10 @@ def format_reset_credits(
         data,
         ("available_reset_credits", "availableResetCredits", "available_count", "availableCount", "available"),
     )
-    total_earned = _find_first(data, ("total_earned_count", "totalEarnedCount", "total_earned"))
     credits = _find_credits(data)
 
     lines = [
         f"Available reset credits: {_display_count(available)}",
-        f"Total earned count: {_display_count(total_earned)}",
     ]
 
     if now is not None:
