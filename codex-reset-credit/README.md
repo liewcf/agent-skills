@@ -36,7 +36,6 @@ Example output:
 
 ```text
 Available reset credits: 2
-Total earned count: 1
 Credit 1 expires: 13 July 2026, 1:39 AM
 Credit 2 expires: 18 July 2026, 8:37 AM
 ```
