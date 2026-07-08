@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+plan-review-runs/*
+!plan-review-runs/.gitkeep
