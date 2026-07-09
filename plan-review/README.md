@@ -6,52 +6,98 @@ This skill helps a user run the same plan through several manually selected mode
 
 ## Coding Agent Workflow
 
-Use natural language to trigger the skill. Real `/plan-review ...` slash commands are not part of the MVP yet.
+After installing the skill, use it from any coding agent that can read the
+skill files and run shell commands, such as Codex, Claude Code, or another local
+agent.
 
-Start with:
+Use natural language to trigger the skill. The agent should follow `SKILL.md`
+and run the Python CLI in this package. Real `/plan-review ...` slash commands
+are not part of the MVP yet.
+
+The skill is manual. It does not call other model APIs and it does not switch
+models for you. Switch the active coding agent or model yourself, then ask that
+agent to run the next plan-review step.
+
+The workflow has five phases:
+
+1. Start a run from the plan file.
+2. Collect two or more reviewer outputs from different models.
+3. Ask one judge model to merge the reviews into a final revised plan.
+4. Ask one verifier model to approve, reject, or block the final revised plan.
+5. Check status and use the final revised plan for implementation.
+
+### 1. Start The Run
+
+Ask the first agent:
 
 ```text
-Use plan-review to review docs/my-plan.md
+Use the plan-review skill to review docs/my-plan.md
 ```
 
-or:
-
-```text
-Start a plan-review run for docs/my-plan.md
-```
-
-The coding agent should run:
+The agent should run:
 
 ```bash
 python3 scripts/plan_review.py start docs/my-plan.md
 ```
 
-Then switch to the first reviewer model and ask:
+This creates a run under `plan-review-runs/` and saves a copy of the input plan.
+
+### 2. Run Reviewer Models
+
+Switch to the first reviewer model, then ask:
 
 ```text
-Run plan-review reviewer as qwen
+Continue the current plan-review run as reviewer qwen
 ```
 
-The agent should:
+The agent should run:
 
-1. Run `python3 scripts/plan_review.py prepare-review --id qwen`.
-2. Read the prompt file printed by the command.
-3. Answer the prompt using the active model.
-4. Save the answer with `python3 scripts/plan_review.py save-review --id qwen`.
+```bash
+python3 scripts/plan_review.py prepare-review --id qwen
+```
 
-Repeat with another manually selected model:
+Then the agent should:
+
+1. Read the prompt file printed by the command.
+2. Answer the prompt using the active model.
+3. Save the answer:
+
+```bash
+python3 scripts/plan_review.py save-review --id qwen
+```
+
+Repeat this step with at least one more model:
 
 ```text
-Run plan-review reviewer as deepseek
+Continue the current plan-review run as reviewer deepseek
 ```
+
+```bash
+python3 scripts/plan_review.py prepare-review --id deepseek
+python3 scripts/plan_review.py save-review --id deepseek
+```
+
+### 3. Run The Judge
 
 After at least two reviews, switch to the judge model and ask:
 
 ```text
-Run plan-review judge as gpt-5-5
+Continue the current plan-review run as judge gpt-5-5
 ```
 
-The agent should prepare the judge prompt, answer it, and save it. The judge output must include:
+The agent should run:
+
+```bash
+python3 scripts/plan_review.py prepare-judge --id gpt-5-5
+```
+
+Then the agent should read the prompt, answer it, and save the judge output:
+
+```bash
+python3 scripts/plan_review.py save-judge --id gpt-5-5
+```
+
+The judge output must include the final revised plan between these markers:
 
 ```text
 BEGIN_FINAL_REVISED_PLAN
@@ -59,13 +105,29 @@ BEGIN_FINAL_REVISED_PLAN
 END_FINAL_REVISED_PLAN
 ```
 
-Then switch to the verifier model and ask:
+The skill saves that marked section to `judge/final-revised-plan.md`.
+
+### 4. Run The Verifier
+
+Switch to the verifier model and ask:
 
 ```text
-Run plan-review verifier as glm
+Continue the current plan-review run as verifier glm
 ```
 
-The verifier output must include one structured verdict line:
+The agent should run:
+
+```bash
+python3 scripts/plan_review.py prepare-verify --id glm
+```
+
+Then the agent should read the prompt, answer it, and save the verifier output:
+
+```bash
+python3 scripts/plan_review.py save-verify --id glm
+```
+
+The verifier output must include one verdict line:
 
 ```text
 Verdict: approved
@@ -83,11 +145,23 @@ or:
 Verdict: blocked
 ```
 
-Check progress with:
+### 5. Check Status
 
 ```text
 Show plan-review status
 ```
+
+The agent should run:
+
+```bash
+python3 scripts/plan_review.py status
+```
+
+When the verdict is `approved`, use `plan-review-runs/<run-id>/judge/final-revised-plan.md`
+as the implementation handoff.
+
+If the verdict is `needs_revision`, update the plan and start a new run. If the
+verdict is `blocked`, fix the blocker before implementation.
 
 ## CLI Commands
 
