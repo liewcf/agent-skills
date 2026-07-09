@@ -91,6 +91,10 @@ def prompt_template(name: str) -> str:
     return (SKILL_ROOT / "prompts" / f"{name}.md").read_text(encoding="utf-8")
 
 
+def substitute(template: str, placeholder: str, value: str) -> str:
+    return value.join(template.split(placeholder))
+
+
 def ensure_run_dirs(run_dir: Path) -> None:
     for name in ("reviews", "judge", "verify", ".tmp"):
         (run_dir / name).mkdir(parents=True, exist_ok=True)
@@ -139,14 +143,14 @@ def write_prompt(run_dir: Path, name: str, prompt: str) -> Path:
 def prepare_review(base_dir: Path, reviewer_id: str, run_id: str | None) -> None:
     safe_id = sanitize_id(reviewer_id)
     run_dir = get_run_dir(base_dir, run_id)
-    prompt = prompt_template("review").replace("{{IMPLEMENTATION_PLAN}}", input_plan(run_dir))
+    prompt = substitute(prompt_template("review"), "{{IMPLEMENTATION_PLAN}}", input_plan(run_dir))
     path = write_prompt(run_dir, f"review-{safe_id}-prompt.md", prompt)
     print(f"Prompt written: {path}")
     print("Answer this prompt with the active model, then run save-review.")
 
 
 def next_review_number(run_dir: Path) -> int:
-    return len(sorted((run_dir / "reviews").glob("*.md"))) + 1
+    return len(sorted((run_dir / "reviews").glob("*-review-*.md"))) + 1
 
 
 def ensure_unique(kind: str, metadata: dict, safe_id: str, overwrite: bool) -> None:
@@ -200,8 +204,8 @@ def prepare_judge(base_dir: Path, judge_id: str, run_id: str | None) -> None:
             f"Cannot run judge yet. At least 2 reviews are required, but only {len(metadata['reviews'])} review exists."
         )
     prompt = prompt_template("judge")
-    prompt = prompt.replace("{{IMPLEMENTATION_PLAN}}", input_plan(run_dir))
-    prompt = prompt.replace("{{REVIEWS}}", format_reviews(run_dir, metadata))
+    prompt = substitute(prompt, "{{IMPLEMENTATION_PLAN}}", input_plan(run_dir))
+    prompt = substitute(prompt, "{{REVIEWS}}", format_reviews(run_dir, metadata))
     path = write_prompt(run_dir, f"judge-{safe_id}-prompt.md", prompt)
     print(f"Prompt written: {path}")
     print("Answer this prompt with the active judge model, then run save-judge.")
@@ -253,9 +257,7 @@ def prepare_verify(base_dir: Path, verifier_id: str, run_id: str | None) -> None
     final_path = run_dir / "judge" / "final-revised-plan.md"
     if not final_path.exists():
         raise PlanReviewError("Verify requires judge/final-revised-plan.md.")
-    prompt = prompt_template("verify").replace(
-        "{{FINAL_REVISED_PLAN}}", final_path.read_text(encoding="utf-8")
-    )
+    prompt = substitute(prompt_template("verify"), "{{FINAL_REVISED_PLAN}}", final_path.read_text(encoding="utf-8"))
     path = write_prompt(run_dir, f"verify-{safe_id}-prompt.md", prompt)
     print(f"Prompt written: {path}")
     print("Answer this prompt with the active verifier model, then run save-verify.")

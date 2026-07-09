@@ -139,7 +139,19 @@ python3 scripts/plan_review.py save-review --id qwen
 Use `--base-dir` when the run output should be written somewhere other than the current working directory:
 
 ```bash
-python3 scripts/plan_review.py --base-dir /path/to/project start docs/my-plan.md
+python3 scripts/plan_review.py --base-dir /path/to/project start docs/plan.md
+```
+
+Use `--run <run-id>` to operate on a run that is not the current one (applies to `prepare-*`, `save-*`, and `status`):
+
+```bash
+python3 scripts/plan_review.py status --run 2026-07-09-001
+```
+
+Use `--overwrite` to replace an existing review, judge, or verifier entry that shares the same `--id`:
+
+```bash
+python3 scripts/plan_review.py save-review --id qwen --overwrite
 ```
 
 ## Output
@@ -167,16 +179,14 @@ Generated run content is ignored by this skill package by default.
 - The skill does not call model APIs.
 - Slash command support depends on the host app. The Python CLI is the base interface.
 
-## Future Slash Command Aliases
+## Run Tests
 
-These are intended aliases only. They are not implemented as real slash commands in the MVP:
+```bash
+python3 -m unittest tests.test_plan_review
+```
 
-```text
-/plan-review start docs/my-plan.md
-/plan-review review --id qwen
-/plan-review review --id deepseek
-/plan-review judge --id gpt-5-5
-/plan-review verify --id glm
-/plan-review status
-/plan-review list
+Run a single test:
+
+```bash
+python3 -m unittest tests.test_plan_review.PlanReviewCliTest.test_review_judge_verify_workflow
 ```

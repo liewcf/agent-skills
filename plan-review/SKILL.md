@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: Use when the user wants to review an implementation plan with multiple manually selected AI models before coding.
+description: Use when the user wants to review an implementation plan with multiple manually selected AI models before coding. Triggers include multi-model plan review, cross-model consensus, or a judge + verifier pass before implementation handoff.
 ---
 
 # Plan Review
@@ -26,6 +26,13 @@ python3 scripts/plan_review.py list
 ```
 
 If slash commands are supported in the host, map `/plan-review ...` to the same CLI commands.
+
+## Flags
+
+- `--base-dir <path>` — write runs somewhere other than the current working directory. Pass it before the subcommand: `python3 scripts/plan_review.py --base-dir /path start plan.md`.
+- `--run <run-id>` — operate on a non-current run. Applies to `prepare-*`, `save-*`, and `status`. Omit it to target the run named in `plan-review-runs/current`.
+- `--overwrite` — replace an existing review, judge, or verifier entry with the same `--id`. Without it, a duplicate `--id` fails.
+- `--content-file <file>` — read the answer from a file. Omit it to read from stdin.
 
 ## Workflow
 

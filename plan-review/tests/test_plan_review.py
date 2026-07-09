@@ -180,3 +180,192 @@ Ship the final plan.
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "No runs.")
+
+    def test_start_accepts_markdown_extension(self):
+        plan = self.tmp_path / "plan.markdown"
+        plan.write_text("# Plan\n\nBuild the thing.\n", encoding="utf-8")
+
+        result = run_cli(self.tmp_path, "start", str(plan))
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_judge_blocked_without_two_reviews(self):
+        plan = self.tmp_path / "plan.md"
+        plan.write_text("# Plan\n", encoding="utf-8")
+        self.assertEqual(run_cli(self.tmp_path, "start", str(plan)).returncode, 0)
+        self.assertEqual(
+            run_cli(self.tmp_path, "save-review", "--id", "a", input_text="A\n").returncode,
+            0,
+        )
+
+        prepare = run_cli(self.tmp_path, "prepare-judge", "--id", "j")
+        self.assertNotEqual(prepare.returncode, 0)
+        self.assertIn("2 reviews", prepare.stderr)
+
+        save = run_cli(
+            self.tmp_path,
+            "save-judge",
+            "--id",
+            "j",
+            input_text="BEGIN_FINAL_REVISED_PLAN\n# Final\nEND_FINAL_REVISED_PLAN\n",
+        )
+        self.assertNotEqual(save.returncode, 0)
+
+    def test_verify_blocked_before_judge(self):
+        plan = self.tmp_path / "plan.md"
+        plan.write_text("# Plan\n", encoding="utf-8")
+        self.assertEqual(run_cli(self.tmp_path, "start", str(plan)).returncode, 0)
+        self.assertEqual(
+            run_cli(self.tmp_path, "save-review", "--id", "a", input_text="A\n").returncode,
+            0,
+        )
+        self.assertEqual(
+            run_cli(self.tmp_path, "save-review", "--id", "b", input_text="B\n").returncode,
+            0,
+        )
+
+        prepare = run_cli(self.tmp_path, "prepare-verify", "--id", "v")
+        self.assertNotEqual(prepare.returncode, 0)
+        self.assertIn("final-revised-plan", prepare.stderr)
+
+        save = run_cli(
+            self.tmp_path, "save-verify", "--id", "v", input_text="Verdict: approved\n"
+        )
+        self.assertNotEqual(save.returncode, 0)
+
+    def test_extract_final_plan_requires_nonempty_markers(self):
+        plan = self.tmp_path / "plan.md"
+        plan.write_text("# Plan\n", encoding="utf-8")
+        self.assertEqual(run_cli(self.tmp_path, "start", str(plan)).returncode, 0)
+        self.assertEqual(
+            run_cli(self.tmp_path, "save-review", "--id", "a", input_text="A\n").returncode,
+            0,
+        )
+        self.assertEqual(
+            run_cli(self.tmp_path, "save-review", "--id", "b", input_text="B\n").returncode,
+            0,
+        )
+
+        missing = run_cli(
+            self.tmp_path, "save-judge", "--id", "j", input_text="no markers here\n"
+        )
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("BEGIN_FINAL_REVISED_PLAN", missing.stderr)
+
+        empty = run_cli(
+            self.tmp_path,
+            "save-judge",
+            "--id",
+            "j",
+            input_text="BEGIN_FINAL_REVISED_PLAN\n   \nEND_FINAL_REVISED_PLAN\n",
+        )
+        self.assertNotEqual(empty.returncode, 0)
+        self.assertIn("empty", empty.stderr.lower())
+
+    def test_invalid_verdict_value_is_rejected(self):
+        plan = self.tmp_path / "plan.md"
+        plan.write_text("# Plan\n", encoding="utf-8")
+        self.assertEqual(run_cli(self.tmp_path, "start", str(plan)).returncode, 0)
+        self.assertEqual(
+            run_cli(self.tmp_path, "save-review", "--id", "a", input_text="A\n").returncode,
+            0,
+        )
+        self.assertEqual(
+            run_cli(self.tmp_path, "save-review", "--id", "b", input_text="B\n").returncode,
+            0,
+        )
+        self.assertEqual(
+            run_cli(
+                self.tmp_path,
+                "save-judge",
+                "--id",
+                "j",
+                input_text="BEGIN_FINAL_REVISED_PLAN\n# Final\nEND_FINAL_REVISED_PLAN\n",
+            ).returncode,
+            0,
+        )
+
+        result = run_cli(
+            self.tmp_path, "save-verify", "--id", "v", input_text="Verdict: maybe\n"
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid verifier verdict", result.stderr)
+
+    def test_overwrite_replaces_existing_review_in_place(self):
+        plan = self.tmp_path / "plan.md"
+        plan.write_text("# Plan\n", encoding="utf-8")
+        self.assertEqual(run_cli(self.tmp_path, "start", str(plan)).returncode, 0)
+        self.assertEqual(
+            run_cli(self.tmp_path, "save-review", "--id", "a", input_text="original\n").returncode,
+            0,
+        )
+
+        duplicate = run_cli(
+            self.tmp_path, "save-review", "--id", "a", input_text="dup\n"
+        )
+        self.assertNotEqual(duplicate.returncode, 0)
+        self.assertIn("Duplicate reviewer ID", duplicate.stderr)
+
+        overwritten = run_cli(
+            self.tmp_path,
+            "save-review",
+            "--id",
+            "a",
+            "--overwrite",
+            input_text="replaced\n",
+        )
+        self.assertEqual(overwritten.returncode, 0, overwritten.stderr)
+
+        current = (
+            (self.tmp_path / "plan-review-runs" / "current").read_text(encoding="utf-8").strip()
+        )
+        reviews_dir = self.tmp_path / "plan-review-runs" / current / "reviews"
+        review_files = sorted(reviews_dir.glob("*.md"))
+        self.assertEqual(len(review_files), 1)
+        self.assertIn("replaced", review_files[0].read_text(encoding="utf-8"))
+
+    def test_run_flag_targets_non_current_run(self):
+        plan = self.tmp_path / "plan.md"
+        plan.write_text("# Plan\n", encoding="utf-8")
+        self.assertEqual(run_cli(self.tmp_path, "start", str(plan)).returncode, 0)
+        first_run = (
+            (self.tmp_path / "plan-review-runs" / "current").read_text(encoding="utf-8").strip()
+        )
+
+        plan2 = self.tmp_path / "plan2.md"
+        plan2.write_text("# Plan 2\n", encoding="utf-8")
+        self.assertEqual(run_cli(self.tmp_path, "start", str(plan2)).returncode, 0)
+        second_run = (
+            (self.tmp_path / "plan-review-runs" / "current").read_text(encoding="utf-8").strip()
+        )
+        self.assertNotEqual(first_run, second_run)
+
+        prepare = run_cli(
+            self.tmp_path, "prepare-review", "--id", "x", "--run", first_run
+        )
+        self.assertEqual(prepare.returncode, 0, prepare.stderr)
+
+        status = run_cli(self.tmp_path, "status", "--run", first_run)
+        self.assertEqual(status.returncode, 0, status.stderr)
+        self.assertIn(first_run, status.stdout)
+
+    def test_content_file_path_matches_stdin(self):
+        plan = self.tmp_path / "plan.md"
+        plan.write_text("# Plan\n", encoding="utf-8")
+        self.assertEqual(run_cli(self.tmp_path, "start", str(plan)).returncode, 0)
+
+        content_file = self.tmp_path / "review-content.md"
+        content_file.write_text("from file\n", encoding="utf-8")
+
+        result = run_cli(
+            self.tmp_path, "save-review", "--id", "a", "--content-file", str(content_file)
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        current = (
+            (self.tmp_path / "plan-review-runs" / "current").read_text(encoding="utf-8").strip()
+        )
+        review_path = self.tmp_path / "plan-review-runs" / current / "reviews" / "01-review-a.md"
+        self.assertEqual(review_path.read_text(encoding="utf-8"), "from file\n")
+
