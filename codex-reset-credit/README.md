@@ -1,6 +1,13 @@
 # Codex Reset Credit
 
-Check your Codex reset credit status on demand from Codex.
+> [!IMPORTANT]
+> This skill is retired. The new ChatGPT Codex app now displays usage limits and reset times directly, so this skill is no longer needed.
+
+This repository is kept for reference only. Do not install this skill for new setups.
+
+## Previous Usage
+
+This skill checked your Codex reset credit status on demand from Codex.
 
 This reads your local Codex auth file, calls the reset credit endpoint, and prints a safe summary.
 
