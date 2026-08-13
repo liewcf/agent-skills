@@ -4,13 +4,18 @@ Reusable agent skills for Codex and compatible agent tools.
 
 Each skill lives in its own folder with a `SKILL.md` entrypoint.
 
-## Current status
+## Available skills
 
-Available skills:
+The repository currently contains these active skills:
 
 | Name | Description |
 | --- | --- |
-| `codex-reset-credit` | Checks Codex reset credit status from local Codex auth and reports a safe summary. |
+| `plan-review` | Runs a manual multi-model implementation-plan review with judge and verifier stages. |
+| `codex-refresh-default-model` | Diagnoses and safely repairs stale Linux Codex models, metadata, and defaults. |
+
+`codex-reset-credit` is retired and kept only as a reference. The current ChatGPT
+Codex app displays usage limits and reset times directly, so do not install it
+for new setups.
 
 ## Skill layout
 
@@ -19,13 +24,22 @@ Use one top-level folder per skill:
 ```text
 agent-skills/
 ├── README.md
-└── codex-reset-credit/
+├── codex-refresh-default-model/
+│   ├── README.md
+│   ├── SKILL.md
+│   └── scripts/
+├── codex-reset-credit/          # retired reference skill
+└── plan-review/
     ├── README.md
     ├── SKILL.md
-    └── scripts/
+    ├── prompts/
+    ├── scripts/
+    └── tests/
 ```
 
-Only `SKILL.md` is required. Add `references/`, `scripts/`, `examples/`, or `templates/` only when the skill needs them.
+Only `SKILL.md` is required. Add `references/`, `scripts/`, `examples/`, or
+`templates/` only when the skill needs them. The `plan-review/plan-review-runs/`
+directory contains ignored runtime output.
 
 ## Add a skill
 
@@ -62,27 +76,23 @@ For local development, copy or link one skill folder into your agent's skill dir
 ~/.codex/skills/
 ```
 
-Example:
+For example, install the plan-review skill with:
 
 ```bash
-cp -R codex-reset-credit ~/.codex/skills/
+cp -R plan-review ~/.codex/skills/
 ```
 
 ## Use
 
-After installing `codex-reset-credit`, ask Codex:
+After installing `plan-review`, ask Codex:
 
 ```text
-show my Codex reset credits
+Use the plan-review skill to review docs/my-plan.md
 ```
 
-or:
-
-```text
-check reset credit expiry
-```
-
-The skill reads local Codex auth, calls the reset credit endpoint, and reports only the safe summary. It must not print access tokens, account IDs, credit IDs, email addresses, or profile image URLs.
+For the Linux-only `codex-refresh-default-model` skill, follow its
+[`SKILL.md`](codex-refresh-default-model/SKILL.md) safety workflow and run it
+only against the intended Linux Codex installation.
 
 ## License
 

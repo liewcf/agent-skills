@@ -1,0 +1,4 @@
+interface:
+  display_name: "Refresh Codex Default Model"
+  short_description: "Repair stale Codex models and defaults"
+  default_prompt: "Use $codex-refresh-default-model to diagnose and safely repair stale Codex models and defaults on Linux."
