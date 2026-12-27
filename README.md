@@ -21,6 +21,8 @@ for new setups.
 
 | Name | Description |
 | --- | --- |
+| [deepen](https://github.com/liewcf/deepen) | Rewrites prompts with specific methods and verification steps while preserving your goal, scope and voice. |
+| [project-memory](https://github.com/liewcf/project-memory) | Records project decisions, tasks and verified results in Markdown so a new session can pick up where you left off. |
 | [rate-photos](https://github.com/liewcf/rate-photos) | Rates photos in three passes or creates a shortlist without changing ratings in Apple Photos on macOS. |
 
 ## Skill layout
