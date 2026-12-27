@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Repo Booster"
+  short_description: "Improve GitHub discovery, demos, installs and launches"
+  default_prompt: "Use $github-repo-booster to audit this repository and recommend the highest-impact improvements for first-time visitors."

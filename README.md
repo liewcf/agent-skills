@@ -12,6 +12,7 @@ The repository currently contains these active skills:
 | --- | --- |
 | `plan-review` | Runs a manual multi-model implementation-plan review with judge and verifier stages. |
 | `codex-refresh-default-model` | Diagnoses and safely repairs stale Linux Codex models, metadata, and defaults. |
+| [`github-repo-booster`](github-repo-booster/) | Audits GitHub listings, demos and installation steps to help first-time visitors get a working result. |
 
 `codex-reset-credit` is retired and kept only as a reference. The current ChatGPT
 Codex app displays usage limits and reset times directly, so do not install it
@@ -37,6 +38,12 @@ agent-skills/
 │   ├── SKILL.md
 │   └── scripts/
 ├── codex-reset-credit/          # retired reference skill
+├── github-repo-booster/
+│   ├── LICENSE
+│   ├── README.md
+│   ├── SKILL.md
+│   ├── agents/
+│   └── references/
 └── plan-review/
     ├── README.md
     ├── SKILL.md
