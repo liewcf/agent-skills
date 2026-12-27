@@ -17,6 +17,12 @@ The repository currently contains these active skills:
 Codex app displays usage limits and reset times directly, so do not install it
 for new setups.
 
+## Standalone skills
+
+| Name | Description |
+| --- | --- |
+| [rate-photos](https://github.com/liewcf/rate-photos) | Rates photos in three passes or creates a shortlist without changing ratings in Apple Photos on macOS. |
+
 ## Skill layout
 
 Use one top-level folder per skill:
