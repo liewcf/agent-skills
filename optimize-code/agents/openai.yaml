@@ -1,0 +1,14 @@
+interface:
+  display_name: Code Optimisation
+  short_description: Profile and verify one measurable performance improvement
+  default_prompt: Use $optimize-code to run one optimisation round on this project
+    and show before and after measurements.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

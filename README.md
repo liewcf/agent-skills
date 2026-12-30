@@ -13,6 +13,7 @@ The repository currently contains these active skills:
 | `plan-review` | Runs a manual multi-model implementation-plan review with judge and verifier stages. |
 | `codex-refresh-default-model` | Diagnoses and safely repairs stale Linux Codex models, metadata, and defaults. |
 | [`github-repo-booster`](github-repo-booster/) | Audits GitHub listings, demos and installation steps to help first-time visitors get a working result. |
+| [`optimize-code`](optimize-code/) | Profiles one bottleneck, benchmarks a focused change and checks for regressions. |
 
 ## Standalone skills
 
@@ -39,6 +40,11 @@ agent-skills/
 │   ├── README.md
 │   ├── SKILL.md
 │   ├── agents/
+│   └── references/
+├── optimize-code/
+│   ├── SKILL.md
+│   ├── agents/
+│   ├── assets/
 │   └── references/
 └── plan-review/
     ├── README.md

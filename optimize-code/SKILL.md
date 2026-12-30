@@ -1,0 +1,17 @@
+---
+name: optimize-code
+description: Use on explicit requests for a code optimisation round, performance profiling, latency or memory reduction, smaller bundles, faster CI or a measured speed target. Supports WordPress, WooCommerce, PHP, JS and other stacks. Exclude SEO, generic reviews and ordinary correctness checks.
+---
+
+# Code Optimisation
+
+Default to one round on one bottleneck. An audit, review or recommendation is read-only. For implementation work use an isolated development copy and preserve unrelated edits. Never infer permission to publish, open a PR, deploy, schedule runs, use paid services, load-test live sites or change production. Use synthetic fixtures and disable external side effects.
+
+1. Identify the requested journey, metric, target, constraints and budget. Read project instructions, performance history, tests and relevant product rules. If no target is given, aim for a repeatable, practically useful absolute saving on a common path. If no project is identifiable, request the project. Reuse existing tools and benchmarks.
+2. Profile a representative journey first. Inspect traces, timings, query counts, allocations or build reports. Rank candidates by frequency × avoidable cost, user impact, risk and maintenance. Pick one evidence-backed cause. Consult [examples](references/patterns.md) for relevant checks. Skip previously solved issues unless evidence shows regression.
+3. Establish a reproducible baseline. Record revision, environment, exact command, input sizes and cache state. Define expected outputs and a guardrail such as memory or query count. Separate cold and warm measurements. For timed local work warm up then alternate baseline and candidate on identical fixtures, ideally at least seven paired runs per case. Report median and spread. Use enough independent samples for requested percentiles, or state the limitation. For deterministic sizes compare equivalent production builds. If measurements are unavailable, give a runnable measurement plan and label hypotheses. Stop before speculative changes. In audit mode report ranked evidence and stop before editing.
+4. Make the smallest maintainable change addressing that cause. Keep setup costs inside the timed boundary when incurred in real use. Preserve behaviour, permissions, privacy, accessibility and test coverage. Avoid unbounded caches and moving costs outside the timer.
+5. Re-measure and apply verify-work on the exact candidate. Compare outputs, edge cases, failure paths, a nearby regression and the full journey where feasible. Distinguish isolated speedups from end-to-end results. If gains are within noise, trivial for the workload, or introduce regressions, discard only your isolated experiment. If a safe discard is impossible, describe remaining changes. Mark unverified work provisional.
+6. Stop after one hypothesis unless asked for multiple rounds or a target loop. For a target loop default to at most three rounds unless otherwise specified. Stop on target, budget, blockers or diminishing returns. Reprofile after each accepted change. Never force a patch.
+
+Report verdict, cause and changed files. Show workload, before, after, absolute saving and percentage saved for lower-is-better metrics, using (before − after) / before × 100 for positive baselines. Include sample count, variability, reproduction steps, checks, tradeoffs, target status and remaining uncertainty. Suggest the next worthwhile opportunity only if supported.
